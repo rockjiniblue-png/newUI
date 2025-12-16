@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZ CoE Project Data Management & Analysis Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="chart.js"></script>
+
+
+    <link rel="stylesheet" href="all.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-dna"></i>
+                </div>
+                <span>AZ CoE Data Analysis Platform</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item active"><i class="fas fa-house"></i> Home</a>
+                <a href="#" class="nav-item"><i class="fas fa-users"></i> Patients</a>
+                <a href="#" class="nav-item"><i class="fas fa-file-medical"></i> Sample</a>
+                <a href="#" class="nav-item"><i class="fas fa-chart-bar"></i> Data Analysis</a>
+            </nav>
+            <div class="user-info">
+                <i class="fas fa-user-md"></i>
+                <span>Rock Chang</span>
+                <button class="btn btn-secondary"><i class="fas fa-cog"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Disease Selector -->
+    <div class="disease-selector">
+        <div class="disease-tabs">
+            <div class="disease-tab active" data-disease="stomach">
+                <i class="fas fa-stomach"></i> Gastric Cancer
+            </div>
+
+            <div class="disease-tab" data-disease="lung">
+                <i class="fas fa-lungs"></i> Lung Cancer
+            </div>
+            <div class="disease-tab" data-disease="lung">
+                <i class="fas fa-copd"></i> COPD
+            </div>
+
+            <div class="disease-tab" data-disease="all">
+                <i class="fas fa-globe"></i> All Types
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-number" id="total-patients">1,247</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-heartbeat"></i></div>
+                <div class="stat-number" id="active-cases">1,469</div>
+                <div class="stat-label">Total Samples</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-vial"></i></div>
+                <div class="stat-number" id="biomarkers">234</div>
+                <div class="stat-label">Biomarkers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                <div class="stat-number" id="targets">78</div>
+                <div class="stat-label">Targets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-dna"></i></div>
+                <div class="stat-number" id="gene-variants">156</div>
+                <div class="stat-label">Gene Variants</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-number" id="response-rate">78%</div>
+                <div class="stat-label">Response Rate</div>
+            </div>
+        </div>
+
+        <!-- Content Layout -->
+        <div class="content-layout">
+            <!-- Filter Panel -->
+            <div class="filter-panel">
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fas fa-filter"></i> Clinical Features
+                    </div>
+                    <div class="filter-content">
+                        <select class="filter-input">
+                            <option>Select Stage</option>
+                            <option>Stage I</option>
+                            <option>Stage II</option>
+                            <option>Stage III</option>
+                            <option>Stage IV</option>
+                        </select>
+                        <select class="filter-input">
+                            <option>Select Age Group</option>
+                            <option>18-40 years</option>
+                            <option>41-60 years</option>
+                            <option>61-80 years</option>
+                            <option>80+ years</option>
+                        </select>
+                        <select class="filter-input">
+                            <option>Select Gender</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                        </select>                      
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fas fa-dna"></i> Gene Filter
+                    </div>
+                    <div class="filter-content">
+                        <input type="text" class="filter-input" placeholder="Enter gene name (e.g., BRCA1, EGFR)">
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="brca1">
+                            <label for="brca1">BRCA1 (126)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="brca2">
+                            <label for="brca2">BRCA2 (98)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="egfr">
+                            <label for="egfr">EGFR (234)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="tp53">
+                            <label for="tp53">TP53 (189)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="kras">
+                            <label for="kras">KRAS (167)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-title">
+                        <i class="fas fa-bullseye"></i> Target Filter
+                    </div>
+                    <div class="filter-content">
+                        <input type="text" class="filter-input" placeholder="Enter target name">
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="her2">
+                            <label for="her2">HER2 (156)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="pd1">
+                            <label for="pd1">PD-1 (203)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="pdl1">
+                            <label for="pdl1">PD-L1 (178)</label>
+                        </div>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="vegf">
+                            <label for="vegf">CLDN18.2 (145)</label>
+                        </div>                       
+                    </div>
+                </div>
+
+
+
+                <div class="filter-actions">
+                    <button class="btn btn-primary"><i class="fas fa-search"></i> Apply</button>
+                    <button class="btn btn-secondary"><i class="fas fa-undo"></i> Reset</button>
+                </div>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="charts-container">
+                <div class="charts-header">
+                    <h2 class="charts-title">
+                        <i class="fas fa-chart-area"></i> Data Analysis Overview
+                    </h2>
+                    <div class="view-toggle">
+                        <button class="toggle-btn active" data-view="charts">
+                            <i class="fas fa-chart-bar"></i> Charts
+                        </button>
+                        <button class="toggle-btn" data-view="table">
+                            <i class="fas fa-table"></i> Table
+                        </button>
+                        <button class="export-btn">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Charts View -->
+                <div id="charts-view">
+                    <!-- Row 1: Data Types UpSet, Gender Distribution, Age Distribution -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-project-diagram"></i> Data Types Intersection
+                                    </div>
+                                    <div class="chart-subtitle">UpSet Plot - Multi-omics Data Overlap</div>
+                                </div>
+                            </div>
+                            <div class="upset-container">
+                                <div class="upset-container">
+                                    <!-- 左侧：集合大小条形图 -->
+                                    <div id="setSizes"></div>
+
+                                    <!-- 右上：交集大小条形图 -->
+                                    <div id="intersectionSizes"></div>
+
+                                    <!-- 右下：交集矩阵点图 -->
+                                    <div id="intersectionMatrix"></div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-venus-mars"></i> Gender Distribution
+                                    </div>
+                                    <div class="chart-subtitle">Patient Gender Composition</div>
+                                </div>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="genderChart"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #2a91b0;"></div>
+                                    <span>Male (648, 52%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #1d3843;"></div>
+                                    <span>Female (599, 48%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-birthday-cake"></i> Age Distribution
+                                    </div>
+                                    <div class="chart-subtitle">Patient Age Groups</div>
+                                </div>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="ageChart"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Tumor Location, Metastasis Sites, TNM Stage -->                    
+                    <div class="charts-row1">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-layer-group"></i> Clinical Stage
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="stageChart"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #2a91b0;"></div>
+                                    <span>I (22, 5%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #1d3843;"></div>
+                                    <span>II (72, 5%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #fab437;"></div>
+                                    <span>III (111, 15%)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #ed4970;"></div>
+                                    <span>IV (612, 75%)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card" style="grid-column: 2/4;">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-chart-pie"></i> Tumor Stage
+                                    </div>                                   
+                                </div>
+                            </div>
+
+                            <div class="chart-content1">
+                                <div class="charts-container1">                                   
+                                    <div class="chart-wrapper1">
+                                        <canvas id="tChart" class="chart-canvas"></canvas>
+                                    </div>
+
+                                    <div class="chart-wrapper1">
+                                        <canvas id="nChart" class="chart-canvas"></canvas>
+                                    </div>
+
+                                    <div class="chart-wrapper1">
+                                        <canvas id="mChart" class="chart-canvas"></canvas>
+                                    </div>
+                                </div>
+                            </div>                          
+                        </div>
+                    </div>
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-map-marker-alt"></i> Tumor Sites
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="locationChart"></canvas>
+                            </div>
+                            <!--['#2a91b0','#1d3843','#fab437','#ed4970','#5f1d2d','#6bb61e','#9333ea','#0891b2']*/-->
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #2a91b0;"></div>
+                                    <span>Corpus of stomach (356)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #1d3843;"></div>
+                                    <span>Gastroesophageal Junction (245)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #fab437;"></div>
+                                    <span>Antrum (189)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #ed4970;"></div>
+                                    <span>Cardia (134)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #5f1d2d;"></div>
+                                    <span>Angular incisure (323)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-share-alt"></i> Metastasis Sites
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-content">
+                                <canvas id="metastasisChart"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #2a91b0;"></div>
+                                    <span>Metastatic: 791 cases (63.4%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <div>
+                                    <div class="chart-title">
+                                        <i class="fas fa-vial"></i> Biomarker
+                                    </div>                                   
+                                </div>
+                            </div>
+                            <div class="biomarker-list">
+                                <div class="biomarker-item">
+                                    <span class="biomarker-name">CLDN18.2</span>
+                                    <div class="biomarker-progress">
+                                        <div class="biomarker-fill" style="width: 85%;"></div>
+                                    </div>
+                                    <span class="biomarker-value">85%</span>
+                                </div>                                                      
+                                <div class="biomarker-item">
+                                    <span class="biomarker-name">HER2</span>
+                                    <div class="biomarker-progress">
+                                        <div class="biomarker-fill" style="width: 83%;"></div>
+                                    </div>
+                                    <span class="biomarker-value">83%</span>
+                                </div>
+                                <div class="biomarker-item">
+                                    <span class="biomarker-name">PD-L1</span>
+                                    <div class="biomarker-progress">
+                                        <div class="biomarker-fill" style="width: 79%;"></div>
+                                    </div>
+                                    <span class="biomarker-value">79%</span>
+                                </div>
+                                <div class="biomarker-item">
+                                    <span class="biomarker-name">EBV</span>
+                                    <div class="biomarker-progress">
+                                        <div class="biomarker-fill" style="width: 72%;"></div>
+                                    </div>
+                                    <span class="biomarker-value">72%</span>
+                                </div>  
+                                <div class="biomarker-item">
+                                    <span class="biomarker-name">MMR</span>
+                                    <div class="biomarker-progress">
+                                        <div class="biomarker-fill" style="width: 72%;"></div>
+                                    </div>
+                                    <span class="biomarker-value">72%</span>
+                                </div>          
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #2ecc71;"></div>
+                                    <span>Overall Detection Rate: 79.1%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Row 3: Histological Type, Clinical Stage, Biomarkers -->
+                    <div class="charts-row">
+                        
+                    </div>
+
+                    <!-- Row 4: Treatment Lines -->
+                    
+                </div>
+
+                <!-- Table View -->
+                <div id="table-view" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Cancer Type</th>
+                                <th>Stage</th>
+                                <th>Location</th>
+                                <th>Metastasis</th>
+                                <th>Histology</th>
+                                <th>Treatment Line</th>
+                                <th>Response</th>
+                                <th>Survival (months)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Global variables for charts
+        let charts = {};
+
+        // Disease type switching
+        document.querySelectorAll('.disease-tab').forEach(tab => {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.disease-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const diseaseType = this.getAttribute('data-disease');
+                updateDataByDisease(diseaseType);
+            });
+        });
+
+        // View toggle (Charts/Table)
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                const view = this.getAttribute('data-view');
+                if (view === 'charts') {
+                    document.getElementById('charts-view').style.display = 'block';
+                    document.getElementById('table-view').style.display = 'none';
+                } else {
+                    document.getElementById('charts-view').style.display = 'none';
+                    document.getElementById('table-view').style.display = 'block';
+                    populateTable();
+                }
+            });
+        });
+
+        // Initialize charts
+        function initializeCharts() {
+            // Gender Distribution Chart
+            const genderCtx = document.getElementById('genderChart').getContext('2d');
+            charts.gender = new Chart(genderCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Male', 'Female'],
+                    datasets: [{
+                        data: [648, 599],
+                        backgroundColor: ['#2a91b0', '#1d3843'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label;
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Age Distribution Chart
+            const ageCtx = document.getElementById('ageChart').getContext('2d');
+            charts.age = new Chart(ageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['18-40', '41-60', '61-80', '80+'],
+                    datasets: [{
+                        label: 'Patients',
+                        data: [156, 423, 356, 312],
+                        backgroundColor: '#2a91b0',
+                        borderColor: '#fff',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Tumor Location Chart
+            const locationCtx = document.getElementById('locationChart').getContext('2d');
+            charts.location = new Chart(locationCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Corpus of stomach', 'Gastroesophageal Junction', 'Antrum', 'Cardia', 'Angular incisure'],
+                    datasets: [{
+                        data: [356, 245, 189, 134, 323],
+                        backgroundColor: ['#2a91b0', '#1d3843', '#fab437', '#ed4970', '#5f1d2d', '#6bb61e', '#9333ea', '#0891b2'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Metastasis Sites Chart
+            const metastasisCtx = document.getElementById('metastasisChart').getContext('2d');
+            charts.metastasis = new Chart(metastasisCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Peritoneal', 'Liver', 'Lung', 'Other', 'N/A'],
+                    datasets: [{
+                        label: 'Cases',
+                        data: [234, 189, 156, 123, 89],
+                        backgroundColor: ['#2a91b0'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // TNM Stage Chart
+            const stageCtx = document.getElementById('stageChart').getContext('2d');
+            charts.stage = new Chart(stageCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stage I', 'Stage II', 'Stage III', 'Stage IV'],
+                    datasets: [{
+                        data: [612, 111, 72, 22],
+                        backgroundColor: ['#2a91b0', '#1d3843', '#fab437', '#ed4970', '#5f1d2d', '#6bb61e', '#9333ea', '#0891b2'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+
+           
+        }
+
+        // Update data by disease type
+        function updateDataByDisease(diseaseType) {
+            const data = {
+                lung: { patients: 1247, active: 892, variants: 156, targets: 78, biomarkers: 234, response: '78%' },
+                breast: { patients: 856, active: 634, variants: 98, targets: 65, biomarkers: 189, response: '82%' },
+                liver: { patients: 432, active: 312, variants: 67, targets: 45, biomarkers: 134, response: '65%' },
+                stomach: { patients: 678, active: 456, variants: 89, targets: 56, biomarkers: 167, response: '71%' },
+                colon: { patients: 534, active: 389, variants: 76, targets: 48, biomarkers: 145, response: '74%' },
+                pancreatic: { patients: 289, active: 198, variants: 45, targets: 34, biomarkers: 98, response: '58%' },
+                kidney: { patients: 367, active: 267, variants: 54, targets: 38, biomarkers: 123, response: '69%' },
+                all: { patients: 4403, active: 3148, variants: 585, targets: 364, biomarkers: 1090, response: '73%' }
+            };
+
+            const currentData = data[diseaseType] || data.all;
+
+            // Add loading animation
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.classList.add('loading');
+            });
+
+            // Update statistics
+            setTimeout(() => {
+                document.getElementById('total-patients').textContent = currentData.patients.toLocaleString();
+                document.getElementById('active-cases').textContent = currentData.active.toLocaleString();
+                document.getElementById('gene-variants').textContent = currentData.variants;
+                document.getElementById('targets').textContent = currentData.targets;
+                document.getElementById('biomarkers').textContent = currentData.biomarkers;
+                document.getElementById('response-rate').textContent = currentData.response;
+
+                // Remove loading animation
+                document.querySelectorAll('.stat-card').forEach(card => {
+                    card.classList.remove('loading');
+                });
+            }, 500);
+
+            // Update charts with new data (simplified for demo)
+            if (charts.gender) {
+                const genderRatio = diseaseType === 'breast' ? [0.1, 0.9] : [0.52, 0.48];
+                charts.gender.data.datasets[0].data = [
+                    Math.round(currentData.patients * genderRatio[0]),
+                    Math.round(currentData.patients * genderRatio[1])
+                ];
+                charts.gender.update();
+            }
+        }
+
+        // Populate table data
+        function populateTable() {
+            const tableBody = document.getElementById('data-table-body');
+            const sampleData = [
+                ['P001', '65', 'Male', 'Gastric Cancer', 'IIIA', 'Right Upper Lobe', 'Liver, Bone', 'Adenocarcinoma', '2nd', 'PR', '18'],
+                ['P002', '52', 'Female', 'Gastric Cancer', 'IIB', 'Left Breast', 'None', 'Ductal Carcinoma', '1st', 'CR', '36'],
+                ['P003', '71', 'Male', 'Gastric Cancer', 'IV', 'Right Lobe', 'Lung', 'Hepatocellular', '3rd', 'PD', '12'],
+                ['P004', '58', 'Female', 'Gastric Cancer', 'IIIB', 'Antrum', 'Peritoneum', 'Adenocarcinoma', '2nd', 'SD', '24'],
+                ['P005', '63', 'Male', 'Gastric Cancer', 'IV', 'Sigmoid', 'Liver, Lung', 'Adenocarcinoma', '4th', 'PD', '8'],
+                ['P006', '49', 'Female', 'Gastric Cancer', 'IA', 'Right Breast', 'None', 'Lobular Carcinoma', '1st', 'CR', '42'],
+                ['P007', '67', 'Male', 'Gastric Cancer', 'IV', 'Left Lower Lobe', 'Brain, Bone', 'Squamous Cell', '3rd', 'PR', '15'],
+                ['P008', '54', 'Female', 'Gastric Cancer', 'IIB', 'Head', 'None', 'Adenocarcinoma', '1st', 'SD', '28'],
+                ['P009', '72', 'Male', 'Gastric Cancer', 'III', 'Right Kidney', 'None', 'Clear Cell RCC', '2nd', 'PR', '32'],
+                ['P010', '61', 'Female', 'Gastric Cancer', 'IIIA', 'Left Lobe', 'None', 'Hepatocellular', '1st', 'SD', '21']
+            ];
+
+            tableBody.innerHTML = '';
+            sampleData.forEach(row => {
+                const tr = document.createElement('tr');
+                row.forEach(cell => {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Filter functionality
+        document.querySelector('.btn-primary').addEventListener('click', function () {
+            showNotification('Filters applied successfully!', 'success');
+            // Add filter animation
+            document.querySelector('.charts-container').style.opacity = '0.7';
+            setTimeout(() => {
+                document.querySelector('.charts-container').style.opacity = '1';
+            }, 300);
+        });
+
+        // Reset filters
+        document.querySelector('.btn-secondary').addEventListener('click', function () {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+            document.querySelectorAll('.filter-input[type="text"]').forEach(input => input.value = '');
+            showNotification('Filters reset!', 'info');
+        });
+
+        // Export functionality
+        document.querySelector('.export-btn').addEventListener('click', function () {
+            showNotification('Generating report...', 'info');
+            setTimeout(() => {
+                showNotification('Report exported successfully!', 'success');
+            }, 2000);
+        });
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#2ecc71' : type === 'error' ? '#e74c3c' : '#3498db'};
+                color: white;
+                padding: 10px 15px;
+                border-radius: 5px;
+                font-weight: 600;
+                z-index: 10000;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                font-size: 12px;
+            `;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeCharts();
+            updateDataByDisease('lung');
+        });
+    </script>
+    <script>
+        // 通用图表配置
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { size: 10 },
+                        padding: 8,
+                        usePointStyle: true
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            const label = context.label || '';
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return `${label}: ${value}例 (${percentage}%)`;
+                        }
+                    },
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff'
+                }
+            },
+            animation: {
+                animateRotate: true,
+                duration: 1200
+            }
+        };
+
+        // T分期饼图
+        const tChart = new Chart(document.getElementById('tChart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: ['T1', 'T2', 'T3', 'T4a', 'T4b'],
+                datasets: [{
+                    label: 'T分期分布',
+                    data: [28, 32, 25, 12, 3], // 示例数据
+                    backgroundColor: ['#2a91b0', '#1d3843', '#fab437', '#ed4970', '#5f1d2d', '#6bb61e', '#9333ea', '#0891b2'],
+                    borderColor: "#fff",
+                    borderWidth: 2,
+                    hoverOffset: 5
+                }]
+            },
+            options: commonOptions
+        });
+        // N分期饼图
+    const nChart = new Chart(document.getElementById('nChart').getContext('2d'), {
+        type: 'pie',
+        data: {
+            labels: ['N0', 'N1', 'N2', 'N3'],
+            datasets: [{
+                label: 'N分期分布',
+                data: [45, 28, 18, 9],
+               backgroundColor: ['#2a91b0', '#1d3843', '#fab437', '#ed4970', '#5f1d2d', '#6bb61e', '#9333ea', '#0891b2'],
+                    borderColor: "#fff",
+                    borderWidth: 1,
+                hoverOffset: 6
+            }]
+        },
+        options: commonOptions
+    });
+    
+    // M分期饼图
+    const mChart = new Chart(document.getElementById('mChart').getContext('2d'), {
+        type: 'pie',
+        data: {
+            labels: ['M0 (无转移)', 'M1 (有转移)'],
+            datasets: [{
+                label: 'M分期分布',
+                data: [82, 18],
+                backgroundColor: ['#2a91b0', '#1d3843', '#fab437', '#ed4970', '#5f1d2d', '#6bb61e', '#9333ea', '#0891b2'],
+                    borderColor: "#fff",
+                    borderWidth: 1,
+                hoverOffset: 6
+            }]
+        },
+        options: commonOptions
+    });
+    </script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="upset.js"></script>
+</body>
+
+</html>

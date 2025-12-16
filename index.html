@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZ CoE Project Data Center & Analysis Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="d3.v7.min.js"></script>
+    <script src="d3-sankey.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #4a5d73;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #2980b9 100%);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #5a6d83;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-btn.active {
+            background: #5ba3d4;
+        }
+
+        .user-info {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Disease Tabs */
+        .disease-tabs {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .disease-tab {
+            background: #f5f7fa;
+            color: #666;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .disease-tab.active {
+            background: #5ba3d4;
+            color: white;
+        }
+
+        /* Platform Description */
+        .platform-description {
+            background: #f5f7fa;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .description-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .platform-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4a5d73;
+            margin-bottom: 1rem;
+        }
+
+        .platform-subtitle {
+            font-size: 1.2rem;
+            color: #5ba3d4;
+            margin-bottom: 1.5rem;
+        }
+
+        .platform-intro {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #5ba3d4;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4a5d73;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        @media (min-width: 1000px) {
+
+            /* Container */
+            .container {
+                max-width: 1400px;
+                margin: 1rem auto;
+                padding: 0 2rem;
+                display: grid;
+                grid-template-columns: 350px 1fr;
+                gap: 1.5rem;
+                height: calc(100vh - 400px);
+            }
+        }
+
+        @media (min-width: 2000px) {
+
+            /* Container */
+            .container {
+                max-width: 1600px;
+                margin: 1rem auto;
+                padding: 0 2rem;
+                display: grid;
+                grid-template-columns: 350px 1fr;
+                gap: 1.5rem;
+                height: calc(100vh - 400px);
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4a5d73;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tree-view {
+            list-style: none;
+        }
+
+        .tree-node {
+            margin: 0.2rem 0;
+        }
+
+        .tree-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            width: 100%;
+            text-align: left;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .tree-toggle:hover {
+            background: #f0f8ff;
+        }
+
+        .tree-toggle.project {
+            background: #4a5d73;
+            color: white;
+            font-weight: 600;
+        }
+
+        .tree-toggle.subproject {
+            background: #e8f4fd;
+            margin-left: 0.8rem;
+            color: #5ba3d4;
+            font-weight: 500;
+        }
+
+        .tree-children {
+            display: none;
+        }
+
+        .tree-children.expanded {
+            display: block;
+        }
+
+        .data-type-badge {
+            background: #5ba3d4;
+            color: white;
+            padding: 0.1rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: right;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #f5f7fa;
+            border-radius: 6px;
+            padding: 0.2rem;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            padding: 5px 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .toggle-btn.active {
+            background: #5ba3d4;
+            color: white;
+        }
+
+        .details-btn {
+            border: none;
+            padding: 5px 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            background: #005e9d;
+            color: white;
+        }
+
+        .view-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* TreeView */
+        .treeview-content {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .project-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .project-table th,
+        .project-table td {
+            padding: 0.6rem;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.8rem;
+            max-width: 300px;
+        }
+
+        .project-table th {
+            background: #4a5d73;
+            color: white;
+            font-weight: 600;
+        }
+
+        .project-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-planning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-completed {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .progress-bar {
+            width: 60px;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #5ba3d4;
+            transition: width 0.3s ease;
+        }
+
+        /* Sankey */
+        .sankey-content {
+            height: 100%;
+            display: none;
+            position: relative;
+        }
+
+        .sankey-content.active {
+            display: flex;
+        }
+
+        .sankey-chart-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .sankey-info {
+            width: 200px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 0.8rem;
+            margin-left: 1rem;
+            height: fit-content;
+        }
+
+        .sankey-link {
+            fill: none;
+            stroke-opacity: 0.6;
+            cursor: pointer;
+        }
+
+        .sankey-node {
+            cursor: pointer;
+            stroke: #fff;
+            stroke-width: 1px;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.4rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.4rem;
+            font-size: 0.7rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 0.6rem;
+            border-radius: 4px;
+            margin-bottom: 0.6rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #5ba3d4;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.7rem;
+            margin-top: 0.1rem;
+        }
+
+        li::marker {
+            color: #fbfdee;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-flask"></i>
+            AZ CoE Projects Data Center
+        </div>
+
+        <div class="user-info">
+            <i class="fas fa-user"></i>
+            Rock Chang
+            <i class="fas fa-cog"></i>
+        </div>
+    </header>
+    <!-- Platform Description -->
+    <div class="platform-description">
+        <div class="description-container">
+            <h1 class="platform-title">Integrating Project Data, Driving Scientific Discovery</h1>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="feature-title">Project Visualization</div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="feature-title">Multi-omics Data Integration</div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="feature-title">Intelligent Data Analysis</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">
+                <i class="fas fa-sitemap"></i>
+                CoE Project List
+            </div>
+            <ul class="tree-view" id="projectTree">
+                <li class="tree-node">
+                    <button class="tree-toggle project" data-project="genomics">
+                        <i class="fas fa-folder"></i>
+                        GC-CoE (Gastric Cancer)
+                        <span class="data-type-badge">4</span>
+                    </button>
+                    <ul class="tree-children expanded">
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="cancer-genomics">
+                                <i class="fas fa-lock-open"></i>
+                                Project 1
+                            </button>
+                        </li>
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="rare-diseases">
+                                <i class="fas fa-lock"></i>
+                                Project 2
+                            </button>
+                        </li>
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="cancer-genomics">
+                                <i class="fas fa-lock-open"></i>
+                                Project 3
+                            </button>
+                        </li>
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="rare-diseases">
+                                <i class="fas fa-lock"></i>
+                                Project 4
+                            </button>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="tree-node">
+                    <button class="tree-toggle project" data-project="clinical-trials">
+                        <i class="fas fa-folder"></i>
+                        Lung-CoE (Lung Cancer)
+                        <span class="data-type-badge">2</span>
+                    </button>
+                    <ul class="tree-children">
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="phase2-trials">
+                                <i class="fas fa-lock"></i>
+                                Project 1
+                            </button>
+                        </li>
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="phase3-trials">
+                                <i class="fas fa-lock"></i>
+                                Project 2
+                            </button>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="tree-node">
+                    <button class="tree-toggle project" data-project="biomarker">
+                        <i class="fas fa-folder"></i>
+                        COPD-CoE (Chronic Obstructive Pulmonary Disease)
+                        <span class="data-type-badge">1</span>
+                    </button>
+                    <ul class="tree-children">
+                        <li class="tree-node">
+                            <button class="tree-toggle subproject" data-subproject="protein-biomarkers">
+                                <i class="fas fa-lock"></i>
+                                Project 1
+                            </button>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="view-toggle">
+                    <button class="toggle-btn active" data-view="treeview">
+                        <i class="fas fa-table"></i>
+                        Table View
+                    </button>
+                    <button class="toggle-btn" data-view="sankey">
+                        <i class="fas fa-project-diagram"></i>
+                        Sankey View
+                    </button>
+                </div>
+            </div>
+
+            <!-- TreeView Content -->
+            <div class="view-container">
+                <div class="treeview-content" id="treeviewContent">
+                    <div id="projectDetails">
+                        <table class="project-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Progress</th>
+                                    <th>Data Type</th>
+                                    <th>Sample Amount</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <tr>
+                                    <td><strong>Project 1 | Molecular profiling of CLDN18.2/HER2 low population</strong>
+                                    </td>
+                                    <td><span class="status-badge status-active">Ongoing</span></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%"></div>
+                                            </div>
+                                            <small>100%</small>
+                                        </div>
+                                    </td>
+                                    <td>Proteomics, mIF</td>
+                                    <td>125</td>
+                                    <td><button name="viewdetails" onclick="gotodetailsPage()" class="details-btn"
+                                            style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><strong>Project 2 | Molecular profiling and liquid biopsy in IO treated
+                                            peri-operative GC patient</strong></td>
+                                    <td><span class="status-badge status-active">Ongoing</span></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 60%"></div>
+                                            </div>
+                                            <small>60%</small>
+                                        </div>
+                                    </td>
+                                    <td>IHC, Proteomics</td>
+                                    <td>256</td>
+                                    <td><button name="viewdetails" onclick="gotodetailsPage()" class="details-btn"
+                                            style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><strong>Project 3 | Molecular profiling GC patient</strong></td>
+                                    <td><span class="status-badge status-active">Ongoing</span></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 60%"></div>
+                                            </div>
+                                            <small>60%</small>
+                                        </div>
+                                    </td>
+                                    <td>IHC, Proteomics</td>
+                                    <td>356</td>
+                                    <td><button name="viewdetails" onclick="gotodetailsPage()" class="details-btn"
+                                            style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">View Details</button>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td><strong>Project 4 | GC-Insigh-Hub Platform</strong></td>
+                                    <td><span class="status-badge status-active">Ongoing</span></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 60%"></div>
+                                            </div>
+                                            <small>60%</small>
+                                        </div>
+                                    </td>
+                                    <td>IHC, Proteomics, HE, mIF, Genomics</td>
+                                    <td>578</td>
+                                    <td><button name="viewdetails" onclick="gotodetailsPage()" class="details-btn"
+                                            style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">View Details</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sankey Content -->
+                <div class="sankey-content" id="sankeyContent">
+                    <div class="sankey-chart-container">
+                        <svg id="sankeyChart"></svg>
+                        <div class="tooltip" id="tooltip"></div>
+                    </div>
+                    <div class="sankey-info">
+                        <h5 style="margin-bottom: 0.8rem; color: #4a5d73; font-size: 0.9rem;">Program Analysis</h5>
+
+                        <div class="metric-card">
+                            <div class="metric-value">4</div>
+                            <div class="metric-label">Total Projects</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-value">5</div>
+                            <div class="metric-label">Data Type</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-value">2,583</div>
+                            <div class="metric-label">Sample Amount</div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 项目数据
+        const projectData = {
+            'genomics': {
+                title: '',
+                subprojects: [
+                    {
+                        name: 'Project 1 | Molecular profiling of CLDN18.2/HER2 low population',
+                        status: 'active',
+                        progress: 100,
+                        dataTypes: ['Proteomics', 'mIF'],
+                        samples: 125,
+                        timeline: '2024-2026'
+                    },
+                    {
+                        name: 'Project 2 | Molecular profiling and liquid biopsy in IO treated peri-operative GC patient',
+                        status: 'active',
+                        progress: 60,
+                        dataTypes: ['IHC', 'Proteomics'],
+                        samples: 256,
+                        timeline: '2024-2026'
+                    },
+                    {
+                        name: 'Project 3 | Molecular profiling GC patient',
+                        status: 'active',
+                        progress: 60,
+                        dataTypes: ['IHC', 'Proteomics'],
+                        samples: 356,
+                        timeline: '2024-2026'
+                    },
+                    {
+                        name: 'Project 4 | GC-Insigh-Hub Platform',
+                        status: 'active',
+                        progress: 60,
+                        dataTypes: ['IHC', 'Proteomics', 'HE', 'mIF', 'Genomics',],
+                        samples: 578,
+                        timeline: '2024-2026'
+                    }
+                ]
+            },
+            'clinical-trials': {
+                title: '',
+                subprojects: [
+                    {
+                        name: 'Project 1 |',
+                        status: 'active',
+                        progress: 80,
+                        dataTypes: ['IHC', 'mIF'],
+                        samples: 180,
+                        timeline: '2024-2025'
+                    },
+                    {
+                        name: 'Project 2 |',
+                        status: 'planning',
+                        progress: 15,
+                        dataTypes: ['Genomics', 'IHC'],
+                        samples: 600,
+                        timeline: '2025-2027'
+                    }
+                ]
+            },
+            'biomarker': {
+                title: '',
+                subprojects: [
+                    {
+                        name: 'Project 1 |',
+                        status: 'active',
+                        progress: 65,
+                        dataTypes: ['Proteomics'],
+                        samples: 500,
+                        timeline: '2024-2026'
+                    }
+                ]
+            }
+        };
+
+        // 修正的Sankey数据结构
+        const sankeyData = {
+            nodes: [
+                { name: 'GC-CoE', type: 'project',layer: 0  },
+                { name: 'Project 1', type: 'subproject', layer: 1 },
+                { name: 'Project 2', type: 'subproject',layer: 1 },
+                { name: 'Project 3', type: 'subproject',layer: 1 },
+                { name: 'Project 4', type: 'subproject',layer: 1 },
+                { name: 'IHC', type: 'datatype', layer: 2 }, //5
+                { name: 'Proteomics', type: 'datatype' , layer: 2},//6
+                { name: 'HE', type: 'datatype' , layer: 2},//7
+                { name: 'mIF', type: 'datatype' , layer: 2},//8
+                { name: 'Genomics', type: 'datatype' , layer: 2}//9
+            ],
+            links: [
+                { source: 0, target: 1, value: 847 },
+                { source: 0, target: 2, value: 847 },
+                { source: 0, target: 3, value: 847 },
+                { source: 0, target: 4, value: 847 },
+                { source: 1, target: 5, value: 847 },
+                { source: 1, target: 8, value: 847 },
+                { source: 2, target: 5, value: 847 },
+                { source: 2, target: 6, value: 847 },
+                { source: 2, target: 7, value: 847 },
+                { source: 2, target: 8, value: 847 },
+                { source: 3, target: 5, value: 847 },
+                { source: 3, target: 6, value: 847 },
+                { source: 3, target: 7, value: 847 },
+                { source: 3, target: 8, value: 847 },
+                { source: 4, target: 5, value: 847 },
+                { source: 4, target: 6, value: 847 },
+                { source: 4, target: 7, value: 847 },
+                { source: 4, target: 8, value: 847 },
+                { source: 4, target: 9, value: 847 },
+
+            ]
+        };
+
+        const colors = {
+            project: '#1f809f',
+            subproject: '#5ba3d4',
+            datatype: '#7bb3e0'
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeTreeView();
+            initializeViewToggle();
+        });
+
+        // TreeView功能
+        function initializeTreeView() {
+            const treeToggles = document.querySelectorAll('.tree-toggle');
+
+            treeToggles.forEach(toggle => {
+                toggle.addEventListener('click', function () {
+                    const isProject = this.classList.contains('project');
+
+                    if (isProject) {
+                        const children = this.nextElementSibling;
+                        if (children) {
+                            children.classList.toggle('expanded');
+                            const icon = this.querySelector('i');
+                            icon.className = children.classList.contains('expanded') ?
+                                'fas fa-folder-open' : 'fas fa-folder';
+                        }
+
+                        const projectKey = this.dataset.project;
+                        showProjectOverview(projectKey);
+                    } else {
+                        const subprojectKey = this.dataset.subproject;
+                        showSubprojectDetails(subprojectKey);
+                    }
+                });
+            });
+        }
+
+        function showProjectOverview(projectKey) {
+            const project = projectData[projectKey];
+            const detailsDiv = document.getElementById('projectDetails');
+
+            let html = `
+                <h4 style="color: #4a5d73; margin-bottom: 0.8rem;">${project.title}</h4>
+                <table class="project-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Data Type</th>
+                            <th>Sample Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            project.subprojects.forEach(sub => {
+                const statusClass = `status-${sub.status}`;
+                const statusText = {
+                    'active': 'Ongoing',
+                    'planning': 'Planning',
+                    'completed': 'Completed'
+                }[sub.status];
+
+                html += `
+                    <tr>
+                        <td><strong>${sub.name}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.3rem;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${sub.progress}%"></div>
+                                </div>
+                                <small>${sub.progress}%</small>
+                            </div>
+                        </td>
+                        <td>${sub.dataTypes.join(', ')}</td>
+                        <td>${sub.samples.toLocaleString()}</td>
+                        <td><button name="viewdetails" onclick="gotodetailsPage()" class="details-btn" style="padding: 0.3rem 0.6rem; font-size: 0.7rem;">View Details</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            detailsDiv.innerHTML = html;
+        }
+        function gotodetailsPage() {
+            location.href = 'project_details.html';
+        }
+        function showSubprojectDetails(subprojectKey) {
+            const detailsDiv = document.getElementById('projectDetails');
+        }
+
+        // 视图切换
+        function initializeViewToggle() {
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            const treeviewContent = document.getElementById('treeviewContent');
+            const sankeyContent = document.getElementById('sankeyContent');
+
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const view = this.dataset.view;
+
+                    toggleBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+
+                    if (view === 'treeview') {
+                        treeviewContent.style.display = 'block';
+                        sankeyContent.classList.remove('active');
+                    } else {
+                        treeviewContent.style.display = 'none';
+                        sankeyContent.classList.add('active');
+                        setTimeout(() => initializeSankey(), 100);
+                    }
+                });
+            });
+        }
+
+        // 修正的Sankey图初始化
+        function initializeSankey() {
+            const container = document.querySelector('.sankey-chart-container');
+            if (!container) return;
+
+            const containerWidth = container.clientWidth;
+            const width = Math.max(containerWidth - 40, 400);
+            const height = 400;
+
+            const svg = d3.select('#sankeyChart');
+            svg.selectAll('*').remove();
+            svg.attr('width', width).attr('height', height);
+
+            try {
+                const sankey = d3.sankey()
+                    .nodeWidth(15)
+                    .nodePadding(10)
+                    .extent([[20, 20], [width - 20, height - 20]])
+                    .nodeSort((a, b) => {
+                        // 首先按层级排序
+                        if (a.layer !== b.layer) {
+                            return a.layer - b.layer;
+                        }
+                        // 同一层级内按照在nodes数组中的顺序
+                        return sankeyData.nodes.indexOf(a) - sankeyData.nodes.indexOf(b);
+                    });
+
+                const graph = sankey(sankeyData);
+
+                // 添加链接
+                svg.append('g')
+                    .selectAll('path')
+                    .data(graph.links)
+                    .join('path')
+                    .attr('class', 'sankey-link')
+                    .attr('d', d3.sankeyLinkHorizontal())
+                    .attr('stroke', '#9C27B0')
+                    .attr('stroke-width', d => Math.max(1, d.width))
+                    .on('click', function (event, d) {
+                        location.href = 'project_details.html';
+                    });
+
+                // 添加节点
+                svg.append('g')
+                    .selectAll('rect')
+                    .data(graph.nodes)
+                    .join('rect')
+                    .attr('class', 'sankey-node')
+                    .attr('x', d => d.x0)
+                    .attr('y', d => d.y0)
+                    .attr('height', d => d.y1 - d.y0)
+                    .attr('width', d => d.x1 - d.x0)
+                    .attr('fill', d => colors[d.type] || '#ccc')
+                    .on('click', function (event, d) {
+                        location.href = 'project_details.html';
+                    });
+
+                // 添加标签
+                svg.append('g')
+                    .selectAll('text')
+                    .data(graph.nodes)
+                    .join('text')
+                    .attr('x', d => d.x0 < width / 2 ? d.x1 + 6 : d.x0 - 6)
+                    .attr('y', d => (d.y1 + d.y0) / 2)
+                    .attr('dy', '0.35em')
+                    .attr('text-anchor', d => d.x0 < width / 2 ? 'start' : 'end')
+                    .text(d => d.name)
+                    .style('font-size', '14px')
+                    .style('font-weight', '600')
+                    .style('fill', '#000000');
+
+            } catch (error) {
+                console.error('Sankey diagram error:', error);
+                svg.append('text')
+                    .attr('x', width / 2)
+                    .attr('y', height / 2)
+                    .attr('text-anchor', 'middle')
+                    .style('fill', '#666')
+                    .text('Loading...');
+            }
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                project: '主项目',
+                subproject: '子项目',
+                datatype: '数据类型'
+            };
+            return labels[type] || type;
+        }
+
+        function showTooltip(event, content) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = content;
+            tooltip.style.opacity = '1';
+            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.top = (event.pageY - 10) + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').style.opacity = '0';
+        }
+    </script>
+</body>
+
+</html>
